@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goonball Clicker</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --primary-green: #22c55e;
+            --secondary-green: #166534;
+            --text-white: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #score-container {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+        }
+
+        /* The main "Greenball" text button */
+        #clicker-text {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--primary-green);
+            cursor: pointer;
+            transition: transform 0.1s, text-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.3));
+        }
+
+        #clicker-text:hover {
+            transform: scale(1.05);
+            text-shadow: 0 0 30px var(--primary-green);
+        }
+
+        #clicker-text:active {
+            transform: scale(0.95);
+        }
+
+        .stats {
+            margin-top: 20px;
+            color: #94a3b8;
+        }
+
+        /* Floating +1 effect */
+        .particle {
+            position: absolute;
+            color: var(--primary-green);
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+
+        .shop {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+        }
+
+        button {
+            background: var(--secondary-green);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-green);
+        }
+
+        button:disabled {
+            background: #334155;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score-container">0</div>
+    
+    <div id="clicker-text">Goonball</div>
+
+    <div class="stats">
+        GPC (Goonballs Per Click): <span id="gpc-val">1</span>
+    </div>
+
+    <div class="shop">
+        <button id="upgrade-btn">Upgrade Click (Cost: 10)</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let gpc = 1;
+        let upgradeCost = 10;
+
+        const scoreDisplay = document.getElementById('score-container');
+        const clicker = document.getElementById('clicker-text');
+        const gpcDisplay = document.getElementById('gpc-val');
+        const upgradeBtn = document.getElementById('upgrade-btn');
+
+        // Main Click Logic
+        clicker.addEventListener('click', (e) => {
+            score += gpc;
+            updateDisplay();
+            createParticle(e.clientX, e.clientY);
+        });
+
+        // Upgrade Logic
+        upgradeBtn.addEventListener('click', () => {
+            if (score >= upgradeCost) {
+                score -= upgradeCost;
+                gpc += 1;
+                upgradeCost = Math.round(upgradeCost * 1.5);
+                updateDisplay();
+            }
+        });
+
+        function updateDisplay() {
+            scoreDisplay.innerText = Math.floor(score);
+            gpcDisplay.innerText = gpc;
+            upgradeBtn.innerText = `Upgrade Click (Cost: ${upgradeCost})`;
+            upgradeBtn.disabled = score < upgradeCost;
+        }
+
+        // Visual "pop" effect
+        function createParticle(x, y) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.innerText = `+${gpc}`;
+            document.body.appendChild(p);
+            
+            setTimeout(() => p.remove(), 800);
+        }
+    </script>
+</body>
+</html>
